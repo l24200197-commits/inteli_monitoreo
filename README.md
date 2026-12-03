@@ -20,7 +20,7 @@ WS_URL:       "wss://WS-ID.execute-api.REGION.amazonaws.com/STAGE", // incluye l
 
 En el **HTTP API** configura CORS con el origen de este Monitor (sin ruta, p. ej. `https://l24200197-commits.github.io`), métodos `GET, OPTIONS`. El Monitor solo envía GET sin cabeceras personalizadas ni credenciales.
 
-Si tus URL no son de `amazonaws.com`, ajusta `connect-src` en el `<meta>` de CSP de `index.html`.
+La CSP permite `*.execute-api.us-east-1.amazonaws.com` (HTTPS y WSS). Si tu API Gateway está en otra región o dominio, ajusta `connect-src` en el `<meta>` de CSP de `index.html`.
 
 ## Publicar en GitHub Pages
 Repositorio independiente con esta carpeta en la raíz → Settings → Pages → `main` / `(root)`.

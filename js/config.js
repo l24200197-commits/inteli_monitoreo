@@ -1,7 +1,7 @@
 // Configuracion publica del Monitor. NO contiene claves: solo lee datos DEMO por REST y recibe eventos por WebSocket.
 export const CONFIG = Object.freeze({
-  API_BASE_URL: "https://REEMPLAZA-API-ID.execute-api.REGION.amazonaws.com",   // URL base del HTTP API (sin barra final)
-  WS_URL: "wss://REEMPLAZA-WS-ID.execute-api.REGION.amazonaws.com/STAGE",      // URL wss:// de la API WebSocket, incluida la etapa
+  API_BASE_URL: "https://91cim4q38h.execute-api.us-east-1.amazonaws.com",   // URL base del HTTP API (sin barra final)
+  WS_URL: "wss://7adalozbi6.execute-api.us-east-1.amazonaws.com/production",      // URL wss:// de la API WebSocket, incluida la etapa
   REQUEST_TIMEOUT_MS: 15000,
   PAGE_SIZE: 10,
   RESYNC_DEBOUNCE_MS: 600,         // agrupa rafagas de eventos en una sola recarga REST
