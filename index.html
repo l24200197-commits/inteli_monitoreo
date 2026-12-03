@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Monitor en tiempo real de la plataforma conversacional de demostración (datos ficticios).">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0e0f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.execute-api.amazonaws.com wss://*.execute-api.amazonaws.com http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Monitor en tiempo real · Modo demo</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable skip-link" href="#kpis">Saltar al contenido</a>
+  <header class="app-header">
+    <div class="cab-izq">
+      <svg class="marca" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="30" height="30" rx="8" class="marca-fondo"/>
+        <rect x="8" y="17" width="4" height="7" rx="1" class="marca-barra"/>
+        <rect x="14" y="12" width="4" height="12" rx="1" class="marca-barra"/>
+        <rect x="20" y="8" width="4" height="16" rx="1" class="marca-senal"/>
+      </svg>
+      <div class="cab-titulos">
+        <h1 class="m-0 text-truncate">Monitor en tiempo real</h1>
+        <span class="cab-sub text-truncate">Plataforma conversacional · Práctica 3.5</span>
+      </div>
+      <span class="badge text-bg-warning">MODO DEMO</span>
+    </div>
+    <div class="cab-der">
+      <span class="estado-ws" id="estado-ws" role="status" aria-live="polite" data-estado="conectando">
+        <span class="punto" aria-hidden="true"></span><span id="estado-ws-texto">Conectando…</span>
+      </span>
+      <button type="button" class="btn btn-sm btn-reconectar" id="btn-reconectar" hidden>Reconectar ahora</button>
+    </div>
+  </header>
+
+  <div class="alert alert-warning aviso-demo rounded-0 m-0" role="region" aria-label="Aviso de modo demostración">
+    <strong>Modo demostración sin autenticación.</strong> Este panel es público y solo muestra <strong>datos ficticios compartidos</strong>.
+    Los eventos en vivo contienen únicamente metadatos, nunca el texto de los mensajes.
+  </div>
+  <div class="banner-error" id="banner" role="alert" hidden>
+    <span id="banner-texto"></span>
+    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="btn-reintentar">Reintentar</button>
+  </div>
+
+  <main class="contenedor" id="contenido">
+    <div class="tablero">
+      <div class="columna-principal">
+        <section class="panel panel-kpis" aria-labelledby="t-kpis">
+          <div class="panel-cab">
+            <h2 id="t-kpis">Resumen</h2>
+            <small id="actualizado" aria-live="off">Sin datos todavía</small>
+          </div>
+          <div class="kpis" id="kpis">
+            <div class="kpi"><div class="kpi-etiqueta">Conversaciones</div><div class="kpi-valor" id="kpi-conversaciones">—</div></div>
+            <div class="kpi"><div class="kpi-etiqueta">Mensajes</div><div class="kpi-valor" id="kpi-mensajes">—</div></div>
+            <div class="kpi"><div class="kpi-etiqueta">Temas</div><div class="kpi-valor" id="kpi-temas">—</div></div>
+            <div class="kpi"><div class="kpi-etiqueta">Actividad 24 h</div><div class="kpi-valor" id="kpi-actividad">—</div></div>
+            <div class="kpi kpi-vivo"><div class="kpi-etiqueta">Monitores conectados</div><div class="kpi-valor" id="kpi-conexiones">—</div></div>
+          </div>
+        </section>
+
+        <div class="graficas">
+          <section class="panel tarjeta" aria-labelledby="t-temas">
+            <div class="panel-cab"><h2 id="t-temas">Conversaciones por tema</h2></div>
+            <div class="grafica-caja" id="grafica-temas"></div>
+          </section>
+          <section class="panel tarjeta" aria-labelledby="t-actividad">
+            <div class="panel-cab"><h2 id="t-actividad">Mensajes por día (UTC)</h2></div>
+            <div class="grafica-caja" id="grafica-actividad"></div>
+          </section>
+        </div>
+
+        <section class="panel tarjeta panel-tabla" aria-labelledby="t-tabla">
+          <div class="panel-cab"><h2 id="t-tabla">Conversaciones</h2></div>
+          <form id="form-filtros" class="filtros" novalidate>
+            <div class="campo campo-tema"><label class="form-label" for="f-tema">Tema</label>
+              <select id="f-tema" class="form-select form-select-sm"><option value="">Todos</option></select></div>
+            <div class="campo"><label class="form-label" for="f-desde">Desde</label>
+              <input id="f-desde" type="date" class="form-control form-control-sm"></div>
+            <div class="campo"><label class="form-label" for="f-hasta">Hasta</label>
+              <input id="f-hasta" type="date" class="form-control form-control-sm"></div>
+            <div class="campo campo-acciones">
+              <button class="btn btn-primary btn-sm" type="submit">Filtrar</button>
+              <button class="btn btn-outline-secondary btn-sm" type="button" id="btn-limpiar" title="Quitar filtros">Limpiar</button>
+            </div>
+            <small class="error-filtros text-danger" id="error-filtros" role="alert" hidden></small>
+          </form>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle tabla-conv">
+              <caption class="visually-hidden">Lista de conversaciones DEMO, de la más reciente a la más antigua</caption>
+              <thead><tr><th scope="col">Título</th><th scope="col">Tema</th><th scope="col" class="text-end">Msj</th><th scope="col">Creada</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+              <tbody id="tbody-conv"></tbody>
+            </table>
+          </div>
+          <p class="vacio" id="tabla-vacia" hidden>No hay conversaciones con esos filtros.</p>
+          <nav class="paginacion" aria-label="Paginación de conversaciones">
+            <button class="btn btn-outline-secondary btn-sm" type="button" id="btn-anterior">← Anterior</button>
+            <small id="pagina-info" role="status">Página 1</small>
+            <button class="btn btn-outline-secondary btn-sm" type="button" id="btn-siguiente">Siguiente →</button>
+          </nav>
+        </section>
+      </div>
+
+      <section class="panel tarjeta panel-feed" aria-labelledby="t-feed">
+        <div class="panel-cab"><h2 id="t-feed">Eventos en vivo</h2><small id="feed-contador">0 recibidos</small></div>
+        <ol class="feed" id="feed" aria-live="off" aria-label="Eventos recibidos por WebSocket"></ol>
+        <p class="vacio feed-vacio" id="feed-vacio">Esperando eventos… Envía una pregunta desde el Chat.</p>
+        <p class="feed-invalidos" id="feed-invalidos" hidden></p>
+      </section>
+    </div>
+  </main>
+
+  <aside class="offcanvas offcanvas-end" tabindex="-1" id="detalle" aria-labelledby="detalle-titulo">
+    <div class="offcanvas-header">
+      <div class="text-truncate"><h2 class="offcanvas-title text-truncate" id="detalle-titulo">Conversación</h2><small id="detalle-sub"></small></div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#detalle" aria-label="Cerrar detalle"></button>
+    </div>
+    <div class="offcanvas-body"><div id="detalle-mensajes" class="detalle-mensajes" aria-live="polite"></div></div>
+  </aside>
+
+  <script type="module" src="js/main.js"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>
